@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${task.id != null ? 'Edit Task' : 'Create Task'} + ' - TaskMaster')}"></head>
+<body>
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="main-content">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-green-400" th:text="${task.id != null ? 'Edit Task' : 'Create New Task'}">Create Task</h1>
+                <p class="text-gray-400 mt-2">Fill in the details below</p>
+            </div>
+
+            <div class="card">
+                <form th:action="${task.id != null ? '/tasks/' + task.id : '/tasks'}" 
+                      th:object="${task}" 
+                      method="post"
+                      class="space-y-6">
+                    
+                    <div>
+                        <label for="taskName" class="form-label">Task Name *</label>
+                        <input type="text" 
+                               id="taskName" 
+                               th:field="*{taskName}"
+                               class="form-input"
+                               th:classappend="${#fields.hasErrors('taskName')} ? 'border-red-500' : ''"
+                               placeholder="Enter task name"
+                               required>
+                        <p th:if="${#fields.hasErrors('taskName')}" 
+                           th:errors="*{taskName}" 
+                           class="error-message"></p>
+                    </div>
+
+                    <div>
+                        <label for="taskDescription" class="form-label">Task Description *</label>
+                        <textarea id="taskDescription" 
+                                  th:field="*{taskDescription}"
+                                  rows="5"
+                                  class="form-input"
+                                  th:classappend="${#fields.hasErrors('taskDescription')} ? 'border-red-500' : ''"
+                                  placeholder="Enter detailed task description"
+                                  required></textarea>
+                        <p th:if="${#fields.hasErrors('taskDescription')}" 
+                           th:errors="*{taskDescription}" 
+                           class="error-message"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="priority" class="form-label">Priority *</label>
+                            <select id="priority" 
+                                    th:field="*{priority}"
+                                    class="form-input"
+                                    th:classappend="${#fields.hasErrors('priority')} ? 'border-red-500' : ''"
+                                    required>
+                                <option value="">Select Priority</option>
+                                <option th:each="p : ${priorities}" 
+                                        th:value="${p}" 
+                                        th:text="${p}">Priority</option>
+                            </select>
+                            <p th:if="${#fields.hasErrors('priority')}" 
+                               th:errors="*{priority}" 
+                               class="error-message"></p>
+                        </div>
+
+                        <div>
+                            <label for="deadline" class="form-label">Deadline *</label>
+                            <input type="date" 
+                                   id="deadline" 
+                                   th:field="*{deadline}"
+                                   class="form-input"
+                                   th:classappend="${#fields.hasErrors('deadline')} ? 'border-red-500' : ''"
+                                   required>
+                            <p th:if="${#fields.hasErrors('deadline')}" 
+                               th:errors="*{deadline}" 
+                               class="error-message"></p>
+                        </div>
+                    </div>
+
+                    <div th:if="${task.id != null}">
+                        <label class="flex items-center space-x-2">
+                            <input type="checkbox" 
+                                   th:field="*{completed}"
+                                   class="checkbox">
+                            <span class="form-label mb-0">Mark as completed</span>
+                        </label>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button type="submit" class="btn-primary flex-1">
+                            <span th:text="${task.id != null ? 'Update Task' : 'Create Task'}">Save</span>
+                        </button>
+                        <a th:href="@{/tasks}" class="btn-secondary flex-1 text-center">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
